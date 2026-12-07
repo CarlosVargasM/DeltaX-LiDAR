@@ -11,6 +11,8 @@ const download = document.querySelector('#download');
 const receipt = document.querySelector('#receipt');
 const sourceReference = document.querySelector('#source-reference');
 const sourceDate = document.querySelector('#source-date');
+const cellSize = document.querySelector('#cell-size');
+const coordinateSystem = document.querySelector('#coordinate-system');
 const project = document.body.dataset.project;
 let result;
 let trace;
@@ -43,13 +45,15 @@ form.addEventListener('submit', async event => {
         if (request !== revision) return;
         const columns = document.body.dataset.columns.split(',');
         const inputRows = parseCsv(content, columns);
-        result = analyze(inputRows);
+        result = analyze(inputRows, cellSize.value ? cellSize.valueAsNumber : undefined);
         trace = {
             version: 1,
             proyecto: project,
             país: country.value,
             fuente_declarada: sourceReference.value.trim() || null,
             fecha_declarada: sourceDate.value || null,
+            sistema_coordenadas_declarado: coordinateSystem.value.trim() || null,
+            lado_celda_m: result.cellSize,
             analizado_utc: new Date().toISOString(),
             archivo_entrada: selected.name,
             registros_entrada: inputRows.length,

@@ -17,6 +17,8 @@
 <label>Archivo de campo<input type="file" id="file" accept=".csv,text/csv" required></label>
 <label>Referencia de la fuente (opcional)<input id="source-reference" maxlength="240"></label>
 <label>Fecha de los datos (opcional)<input type="date" id="source-date"></label>
+<label>Sistema de coordenadas (opcional)<input id="coordinate-system" maxlength="80" placeholder="EPSG:32616"></label>
+<label>Lado de celda en metros (opcional)<input id="cell-size" type="number" step="any" min="0" placeholder="Automático"></label>
 <button>Analizar</button>
 </div>
 <p>CSV UTF-8 separado por comas, con punto decimal. Encabezados <code>x,y,z</code>.</p>
