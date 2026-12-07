@@ -45,7 +45,11 @@ form.addEventListener('submit', async event => {
         if (request !== revision) return;
         const columns = document.body.dataset.columns.split(',');
         const inputRows = parseCsv(content, columns);
-        result = analyze(inputRows, cellSize.value ? cellSize.valueAsNumber : undefined);
+        const ox=document.getElementById('origin-x'),oy=document.getElementById('origin-y');
+        if(Boolean(ox.value)!==Boolean(oy.value))throw Error('Completa ambos valores del origen fijo');
+        const anchor=ox.value?[ox.valueAsNumber,oy.valueAsNumber]:null;
+        if(anchor&&!coordinateSystem.value.trim())throw Error('Indica el sistema de coordenadas proyectado común');
+        result = analyze(inputRows, cellSize.value ? cellSize.valueAsNumber : undefined,anchor);
         trace = {
             version: 1,
             proyecto: project,
@@ -54,6 +58,7 @@ form.addEventListener('submit', async event => {
             fecha_declarada: sourceDate.value || null,
             sistema_coordenadas_declarado: coordinateSystem.value.trim() || null,
             lado_celda_m: result.cellSize,
+            origen_cuadricula_m: result.gridOrigin,
             analizado_utc: new Date().toISOString(),
             archivo_entrada: selected.name,
             registros_entrada: inputRows.length,
