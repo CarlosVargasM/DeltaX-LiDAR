@@ -19,9 +19,12 @@
 <label>Fecha de los datos (opcional)<input type="date" id="source-date"></label>
 <label>Sistema de coordenadas (opcional)<input id="coordinate-system" maxlength="80" placeholder="EPSG:32616"></label>
 <label>Lado de celda en metros (opcional)<input id="cell-size" type="number" step="any" min="0" placeholder="Automático"></label>
+<label>Origen fijo X (m, opcional)<input id="origin-x" type="number" step="any" placeholder="Por ejemplo 0"></label>
+<label>Origen fijo Y (m, opcional)<input id="origin-y" type="number" step="any" placeholder="Por ejemplo 0"></label>
 <button>Analizar</button>
 </div>
 <p>CSV UTF-8 separado por comas, con punto decimal. Encabezados <code>x,y,z</code>.</p>
+<p>Para comparar fechas, utiliza el mismo sistema proyectado, datum vertical, resolución y origen fijo en ambos levantamientos. No identifica automáticamente suelo o copa de árboles.</p>
 </form>
 <section aria-label="Resultados">
 <output aria-live="polite">Selecciona un archivo para comenzar.</output>
