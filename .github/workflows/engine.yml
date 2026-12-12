@@ -1,0 +1,15 @@
+name: LiDAR and DEM verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.mjs
+      - run: node --check terminal.mjs
+      - run: node --input-type=module -e "import {sampleGrid,elevation,stats} from './dem.mjs';const r=await elevation(sampleGrid(8.6,-80,100));let s=stats(r.points);if(!s.valid)throw Error('Sin elevaciones');console.log(s)"

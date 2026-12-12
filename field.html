@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeltaX | Relieve LiDAR</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body data-project="LiDAR" data-columns="x,y,z">
+<main>
+<header><img class="torogoz" src="torogoz.png" alt="Torogoz DeltaX"><div class="brand">Delta<span>X</span></div><h1>Relieve LiDAR</h1></header>
+<form>
+<p>Coordenadas XYZ en metros en un mismo sistema proyectado.</p>
+<div class="controls">
+<label>País<select id="country"><option>El Salvador</option><option>República Dominicana</option><option>Perú</option><option>Panamá</option></select></label>
+<label>Archivo de campo<input type="file" id="file" accept=".csv,text/csv" required></label>
+<label>Referencia de la fuente (opcional)<input id="source-reference" maxlength="240"></label>
+<label>Fecha de los datos (opcional)<input type="date" id="source-date"></label>
+<label>Sistema de coordenadas (opcional)<input id="coordinate-system" maxlength="80" placeholder="EPSG:32616"></label>
+<label>Lado de celda en metros (opcional)<input id="cell-size" type="number" step="any" min="0" placeholder="Automático"></label>
+<label>Origen fijo X (m, opcional)<input id="origin-x" type="number" step="any" placeholder="Por ejemplo 0"></label>
+<label>Origen fijo Y (m, opcional)<input id="origin-y" type="number" step="any" placeholder="Por ejemplo 0"></label>
+<button>Analizar</button>
+</div>
+<p>CSV UTF-8 separado por comas, con punto decimal. Encabezados <code>x,y,z</code>.</p>
+<p>Para comparar fechas, utiliza el mismo sistema proyectado, datum vertical, resolución y origen fijo en ambos levantamientos. No identifica automáticamente suelo o copa de árboles.</p>
+</form>
+<section aria-label="Resultados">
+<output aria-live="polite">Selecciona un archivo para comenzar.</output>
+<canvas width="700" height="400" hidden aria-label="Vista oblicua de la elevación media por celda"></canvas><div class="scroll"><table hidden><thead></thead><tbody></tbody></table></div>
+<p><button id="download" disabled>Exportar resultados CSV</button> <button id="receipt" disabled>Descargar ficha de trazabilidad</button></p>
+</section>
+</main>
+</body>
+</html>
