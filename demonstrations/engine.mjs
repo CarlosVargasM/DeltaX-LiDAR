@@ -1,0 +1,1 @@
+export function project(x,y,z,theta,scale=1){return [300+scale*(x*Math.cos(theta)-y*Math.sin(theta)),190+scale*((x*Math.sin(theta)+y*Math.cos(theta))*.45-z)]}export function terrain(x,y){return 15*Math.sin(x/55)*Math.cos(y/65)+20*Math.exp(-(x*x+y*y)/15000)}

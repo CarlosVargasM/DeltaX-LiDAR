@@ -1,0 +1,1 @@
+import {project,terrain} from './engine.mjs';import assert from 'node:assert/strict';assert.deepEqual(project(0,0,0,0),[300,190]);assert.ok(terrain(0,0)>terrain(200,200));
