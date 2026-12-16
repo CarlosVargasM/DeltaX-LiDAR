@@ -27,7 +27,7 @@ async function refreshLidar(){
   const counts=Object.entries(d.counts).map(([t,ps])=>t+': '+Object.entries(ps).map(([p,n])=>p+' '+n.centers+(n.geosegments_20m?' + '+n.geosegments_20m+' geosegmentos':'')).join(' / '));
   lidarStatus.textContent=counts.join(' | ')+' · Observaciones nativas, no inventario de árboles ni cobertura continua.';
   if(map){
-   const colors={GEDI_L2A_V2:'#48c1ff',GEDI_L2B_V2:'#34d399',GEDI_L4A_V3:'#ffb649',ATL08_V7:'#c084fc'};
+   const colors={ATL08_V7:'#c084fc'};
    lidarLayer=L.layerGroup(d.features.map(f=>{
     const tooltip=document.createElement('span');tooltip.textContent=lidarLabel(f);
     return L.circleMarker([f.geometry.coordinates[1],f.geometry.coordinates[0]],{radius:3,color:colors[f.properties.product],weight:1,fillOpacity:.7}).bindTooltip(tooltip);
