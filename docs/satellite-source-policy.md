@@ -1,3 +1,3 @@
-# Satellite data source
+# Satellite terrain source
 
-All satellite observations, including satellite-derived terrain, must originate from MRV or EarthEngine archives. The DEM consumer uses DELTAX_EARTHENGINE_API (browser global or CLI environment), POST /api/satellite/elevation. It does not query Open-Meteo for satellite-derived elevation. Retain native source provenance and missing values. Independent field measurements and other non-satellite sources remain independent. The central private service must be configured and mounted before live use.
+The terrain viewer reads the existing native Copernicus GLO30 archive export in DeltaX-EarthEngine's shared-satellite-archive branch. No additional server, API token, external elevation request or acquisition. The currently published data is limited to the three public Panama parks, preserving native grid, validity, value and original asset. Outside stored polygons or missing cells return null. Original SQL remains in EarthEngine. Ground observations and other independent sources are unchanged.
