@@ -12,4 +12,4 @@ jobs:
           node-version: '22'
       - run: node --test tests/*.test.mjs
       - run: node --check terminal.mjs
-      - run: node --input-type=module -e "import {sampleGrid,elevation,stats} from './dem.mjs';const r=await elevation(sampleGrid(8.6,-80,100));let s=stats(r.points);if(!s.valid)throw Error('Sin elevaciones');console.log(s)"
+      - run: node --input-type=module -e "import {elevation} from './dem.mjs';const p=[{'t':'PA-PNM-01','lon':-79.55,'lat':9},{'t':'PA-ANCON-01','lon':-79.55166666666666,'lat':8.963333333333333},{'t':'PA-BIOMUSEO-01','lon':-79.5486111111111,'lat':8.936944444444444}];const r=await elevation(p);for(let i=0;i<p.length;i++){if(!Number.isFinite(r.points[i].z)||r.points[i].nativeCell?.territory!==p[i].t)throw Error('Sin elevaciones '+p[i].t);console.log(p[i].t,r.points[i].z)}"
