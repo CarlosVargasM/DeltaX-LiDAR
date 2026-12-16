@@ -1,0 +1,42 @@
+name: Panama territorial integration
+on:
+  push:
+    paths: ['.github/workflows/territorial-integration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosVargasM/DeltaX-PeopleOps
+          path: shared-peopleops
+          persist-credentials: false
+      - run: pip install numpy
+      - name: Recover existing full CFD artifacts without satellite acquisition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          for site in PA-PNM-01 PA-ANCON-01 PA-BIOMUSEO-01; do
+            gh run download 49564719013 --repo CarlosVargasM/DeltaX-EarthEngine --name "CFD-numeric-$site" --dir "integrated/$site"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for site in ('PA-PNM-01','PA-ANCON-01','PA-BIOMUSEO-01'):
+              manifests=list(Path('integrated',site).rglob('manifest.json'))
+              assert len(manifests)==1
+              m=json.loads(manifests[0].read_text())
+              assert m['scenario_id']==site and m['scenario_kind']=='territorial_input'
+              print(site,json.dumps(m))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: territorial-full-cfd
+          path: integrated/
+          if-no-files-found: error
