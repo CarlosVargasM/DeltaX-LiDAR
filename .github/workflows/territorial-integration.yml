@@ -35,6 +35,29 @@ jobs:
               assert m['scenario_id']==site and m['scenario_kind']=='territorial_input'
               print(site,json.dumps(m))
           PY
+      - name: Verify full frames and spatial provenance
+        run: |
+          pip install pyproj
+          python - <<'PY'
+          import json,hashlib,numpy as np
+          from pathlib import Path
+          from pyproj import Transformer
+          for site in Path('integrated').iterdir():
+              mpath=next(site.rglob('manifest.json'))
+              m=json.loads(mpath.read_text())
+              for a in m['assets']:
+                  p=mpath.parent/a['relative_path']
+                  assert hashlib.sha256(p.read_bytes()).hexdigest()==a['sha256']
+              meta=json.loads(next(site.rglob('source_provenance.json')).read_text())
+              assert meta['territory']==site.name
+              with np.load(mpath.parent/'frame_000.npz') as f:
+                  assert list(f['air_mask'].shape)==meta['grid_shape']
+                  assert float(f['dx_m'])==meta['dx_m']
+                  assert float(f['dz_m'])==meta['dz_m']
+                  assert np.isfinite(f['bed_m']).all()
+              tr=Transformer.from_crs(meta['crs'],'EPSG:4326',always_xy=True)
+              print('SPATIAL_ORIGIN',site.name,tr.transform(meta['origin_easting'],meta['origin_northing']),meta['elevation_offset_m'],meta['dx_m'])
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: territorial-full-cfd
