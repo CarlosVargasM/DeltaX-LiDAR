@@ -1,4 +1,5 @@
-import {sampleGrid,elevation,stats} from './dem.mjs';import {terrainCells,distribution,centralProfile} from './topography.mjs';const $=id=>document.getElementById(id),sites={SLV:['El Salvador',13.7,-89.1],PER:['Perú',-9.2,-75],DOM:['República Dominicana',18.8,-70.4],PAN:['Panamá',8.6,-80]},p=new URLSearchParams(location.search);let profileAxis='east',mapMode='elevation',cells=[];let country=Object.hasOwn(sites,p.get('country'))?p.get('country'):'SLV',map,layer,points=[],rev=0,angle=.7,top=false;const form=$('form'),F=Number.isFinite;function el(t,s){let a=document.createElement(t);if(s!==undefined)a.textContent=s;return a}function clear(){rev++;points=[];cells=[];$('topoSummary').textContent='';$('topoLegend').textContent='';if(layer){map.removeLayer(layer);layer=null}$('stats').textContent='';$('source').textContent='Seleccione punto y consulte.';draw()}for(const [k,s] of Object.entries(sites)){let b=el('button',s[0]);b.classList.toggle('active',country===k);b.onclick=()=>{country=k;[...$('countries').children].forEach(x=>x.classList.toggle('active',x===b));form.reset();map?.setView(s.slice(1),6);clear()};$('countries').append(b)}$('territories').onclick=function(){let u=new URL(this.href);u.searchParams.set('country',country);this.href=u.href};
+import {loadNativeLidar,lidarLabel} from './lidar-archive.mjs';
+import {sampleGrid,elevation,stats} from './dem.mjs';import {terrainCells,distribution,centralProfile} from './topography.mjs';const $=id=>document.getElementById(id),sites={SLV:['El Salvador',13.7,-89.1],PER:['Perú',-9.2,-75],DOM:['República Dominicana',18.8,-70.4],PAN:['Panamá',8.6,-80]},p=new URLSearchParams(location.search);let profileAxis='east',mapMode='elevation',cells=[];let country=Object.hasOwn(sites,p.get('country'))?p.get('country'):'SLV',map,layer,lidarLayer,lidarRevision=0,points=[],rev=0,angle=.7,top=false;const form=$('form'),F=Number.isFinite;function el(t,s){let a=document.createElement(t);if(s!==undefined)a.textContent=s;return a}function clear(){rev++;points=[];cells=[];$('topoSummary').textContent='';$('topoLegend').textContent='';if(layer){map.removeLayer(layer);layer=null}$('stats').textContent='';$('source').textContent='Seleccione punto y consulte.';draw()}for(const [k,s] of Object.entries(sites)){let b=el('button',s[0]);b.classList.toggle('active',country===k);b.onclick=()=>{country=k;[...$('countries').children].forEach(x=>x.classList.toggle('active',x===b));form.reset();map?.setView(s.slice(1),6);clear();refreshLidar()};$('countries').append(b)}$('territories').onclick=function(){let u=new URL(this.href);u.searchParams.set('country',country);this.href=u.href};
 function canvas(id){let c=$(id),w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight);c.width=w*devicePixelRatio;c.height=h*devicePixelRatio;let x=c.getContext('2d');x.scale(devicePixelRatio,devicePixelRatio);x.fillStyle='#0b121a';x.fillRect(0,0,w,h);return {x,w,h}}
 function draw(){let a=canvas('relief'),b=canvas('profile'),s=stats(points);if(!s.valid){for(let {x,w,h} of [a,b]){x.fillStyle='#a8b8c5';x.fillText('Sin muestras de elevación',12,h/2)}return}let extent=Math.max(1,...points.map(p=>Math.hypot(p.x,p.y))),scale=Math.min(a.w,a.h)*.37/extent;const proj=p=>{let rx=p.x*Math.cos(angle)-p.y*Math.sin(angle),ry=p.x*Math.sin(angle)+p.y*Math.cos(angle);return [a.w/2+rx*scale,a.h/2+ry*scale*(top?1:.5)-(top?0:(p.z-s.min)*scale)]};for(let p of points){if(!F(p.z))continue;for(let q of points.filter(q=>F(q.z)&&((q.x===p.x&&q.y>p.y&&q.y-p.y<=Number(form.elements.step.value)+.01)||(q.y===p.y&&q.x>p.x&&q.x-p.x<=Number(form.elements.step.value)+.01)))){a.x.strokeStyle='#4b7786';a.x.beginPath();a.x.moveTo(...proj(p));a.x.lineTo(...proj(q));a.x.stroke()}}for(let p of points.filter(p=>F(p.z))){let [x,y]=proj(p);a.x.fillStyle='hsl('+(195-160*(p.z-s.min)/(s.range||1))+' 70% 56%)';a.x.beginPath();a.x.arc(x,y,3,0,Math.PI*2);a.x.fill()}a.x.fillStyle='#b5c6d2';a.x.fillText('Z '+s.min+'–'+s.max+' m · escala vertical igual a horizontal',8,14);
 const center=centralProfile(points,profileAxis),lo=Math.min(...center.map(p=>p.distance)),hi=Math.max(...center.map(p=>p.distance));b.x.strokeStyle='#ffb649';let prev=null;for(let p of center){if(!F(p.z)){prev=null;continue}let q=[28+(p.distance-lo)/(hi-lo||1)*(b.w-44),b.h-24-(p.z-s.min)/(s.range||1)*(b.h-40)];if(prev){b.x.beginPath();b.x.moveTo(...prev);b.x.lineTo(...q);b.x.stroke()}prev=q;b.x.fillStyle='#ffb649';b.x.fillRect(q[0]-2,q[1]-2,4,4)}b.x.fillStyle='#bacbd8';b.x.fillText(s.max+' m',4,12);b.x.fillText(s.min+' m',4,b.h-6);b.x.fillText(profileAxis==='east'?'Oeste → Este':'Sur → Norte',Math.max(40,b.w-98),b.h-6)}
@@ -11,3 +12,27 @@ function renderMap(){if(!map)return;if(layer){map.removeLayer(layer);layer=null}
 $('profile-east').onclick=()=>{profileAxis='east';draw()};$('profile-north').onclick=()=>{profileAxis='north';draw()};
 for(const mode of ['slope','aspect','elevation'])$(mode+'-map').onclick=()=>{mapMode=mode;renderMap()};
 $('applyBins').onclick=renderDistribution;
+
+const lidarStatus=document.getElementById('lidar-status');
+async function refreshLidar(){
+ const ticket=++lidarRevision;
+ if(lidarLayer&&map){map.removeLayer(lidarLayer);lidarLayer=null}
+ if(!lidarStatus)return;
+ if(country!=='PAN'){lidarStatus.textContent='Archivo LiDAR nativo: alcance inicial Panamá.';return}
+ lidarStatus.textContent='Consultando archivo central de Earth Engine…';
+ try{
+  const d=await loadNativeLidar();
+  if(ticket!==lidarRevision)return;
+  if(!d){lidarStatus.textContent='Archivo LiDAR nativo de Panamá aún no publicado; no se sustituyen datos de elevación ni de vegetación.';return}
+  const counts=Object.entries(d.counts).map(([t,ps])=>t+': '+Object.entries(ps).map(([p,n])=>p+' '+n.centers+(n.geosegments_20m?' + '+n.geosegments_20m+' geosegmentos':'')).join(' / '));
+  lidarStatus.textContent=counts.join(' | ')+' · Observaciones nativas, no inventario de árboles ni cobertura continua.';
+  if(map){
+   const colors={GEDI_L2A_V2:'#48c1ff',GEDI_L2B_V2:'#34d399',GEDI_L4A_V3:'#ffb649',ATL08_V7:'#c084fc'};
+   lidarLayer=L.layerGroup(d.features.map(f=>{
+    const tooltip=document.createElement('span');tooltip.textContent=lidarLabel(f);
+    return L.circleMarker([f.geometry.coordinates[1],f.geometry.coordinates[0]],{radius:3,color:colors[f.properties.product],weight:1,fillOpacity:.7}).bindTooltip(tooltip);
+   })).addTo(map);
+  }
+ }catch(e){if(ticket===lidarRevision)lidarStatus.textContent=e.message;}
+}
+refreshLidar();
