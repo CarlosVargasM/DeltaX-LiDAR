@@ -1,7 +1,7 @@
 // Read the central EarthEngine public-parks projection; never acquire from NASA.
 export const LIDAR_ARCHIVE="https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/shared-satellite-archive/data/lidar-panama.json";
 const IDS=["PA-PNM-01","PA-ANCON-01","PA-BIOMUSEO-01"];
-const PRODUCTS=["GEDI_L2A_V2","GEDI_L2B_V2","GEDI_L4A_V3","ATL08_V7"];
+const PRODUCTS=["ATL08_V7"];
 export async function loadNativeLidar(fetcher=fetch){
  const r=await fetcher(LIDAR_ARCHIVE,{redirect:"error"});
  if(r.status===404)return null;
