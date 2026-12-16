@@ -13,3 +13,10 @@ export function readNativeElevation(points,archive){
 }
 export async function elevation(points,fetcher=fetch){const r=await fetcher(DEM_ARCHIVE,{redirect:'error'});if(!r.ok)throw Error('Archivo DeltaX-EarthEngine HTTP '+r.status);const data=await r.json();return {points:readNativeElevation(points,data),url:DEM_ARCHIVE,source:data.source,at:new Date().toISOString()}}
 export function stats(points){const z=points.map(p=>p.z).filter(Number.isFinite);return {valid:z.length,total:points.length,min:z.length?Math.min(...z):null,max:z.length?Math.max(...z):null,range:z.length?Math.max(...z)-Math.min(...z):null}}
+
+export async function nativeTerrain(territory,fetcher=fetch){
+ const r=await fetcher(DEM_ARCHIVE,{redirect:'error'});if(!r.ok)throw Error('Archivo DEM HTTP '+r.status);const a=await r.json();
+ if(a.source!=='DeltaX-EarthEngine'||a.product!=='COPERNICUS/DEM/GLO30'||!a.territories?.[territory])throw Error('Territorio sin archivo autorizado');
+ const points=[],seen=new Set();for(const row of a.records){const [tid,asset,grid,col,i,z,valid]=row;if(tid!==territory||!valid||!Number.isFinite(z))continue;const g=a.grids[grid];if(g.crs!=='EPSG:4326')throw Error('CRS no reconocido');const [u,v,w,x,y,t]=g.transform,lon=u*(col+.5)+v*(i+.5)+w,lat=x*(col+.5)+y*(i+.5)+t;if(!covers(a.territories[tid],[lon,lat]))continue;const key=JSON.stringify([grid,col,i]);if(seen.has(key))continue;seen.add(key);points.push({lon,lat,z,col,row:i,grid,asset});}
+ return {territory,points,geometry:a.territories[territory],source:a.source,product:a.product,archiveArtifact:a.archive_artifact};
+}
